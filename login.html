@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deutschbrücke | Login</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+font-family:Inter,Arial,sans-serif;
+background:#f8f6f3;
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+padding:30px;
+color:#111827;
+}
+.card{
+width:100%;
+max-width:430px;
+background:#fff;
+padding:40px;
+border-radius:22px;
+border:1px solid #ececec;
+box-shadow:0 10px 35px rgba(0,0,0,.08);
+}
+.logo{text-align:center;font-size:34px;margin-bottom:8px}
+h1{text-align:center;font-size:32px;margin-bottom:10px}
+.sub{text-align:center;color:#6b7280;margin-bottom:28px}
+.group{margin-bottom:18px}
+label{display:block;font-weight:600;margin-bottom:8px}
+input{
+width:100%;
+padding:14px;
+border:1px solid #d1d5db;
+border-radius:10px;
+font-size:15px;
+outline:none;
+transition:.2s;
+}
+input:focus{
+border-color:#b91c1c;
+box-shadow:0 0 0 4px rgba(185,28,28,.08);
+}
+.password{position:relative}
+.password span{
+position:absolute;
+right:15px;
+top:50%;
+transform:translateY(-50%);
+cursor:pointer;
+}
+button{
+width:100%;
+padding:15px;
+margin-top:10px;
+background:#b91c1c;
+color:white;
+border:none;
+border-radius:10px;
+font-size:16px;
+font-weight:bold;
+cursor:pointer;
+transition:.25s;
+}
+button:hover{
+background:#991b1b;
+transform:translateY(-2px);
+}
+.message{
+margin-top:16px;
+text-align:center;
+font-weight:600;
+}
+.footer{
+margin-top:25px;
+text-align:center;
+color:#6b7280;
+}
+.footer a{
+color:#b91c1c;
+text-decoration:none;
+font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+
+<div class="logo">🇩🇪</div>
+
+<h1>Welcome Back</h1>
+<p class="sub">Login to continue your German learning journey.</p>
+
+<form id="loginForm">
+
+<div class="group">
+<label>Email Address</label>
+<input id="email" type="email" placeholder="Enter your email" required>
+</div>
+
+<div class="group">
+<label>Password</label>
+<div class="password">
+<input id="password" type="password" placeholder="Enter your password" required>
+<span onclick="togglePassword()">👁️</span>
+</div>
+</div>
+
+<button id="loginBtn">Log In</button>
+
+<div class="message" id="message"></div>
+
+</form>
+
+<div class="footer">
+Don't have an account?
+<a href="signup.html">Sign Up</a>
+</div>
+
+</div>
+
+<script>
+function togglePassword(){
+const p=document.getElementById("password");
+p.type=p.type==="password"?"text":"password";
+}
+
+document.getElementById("loginForm").addEventListener("submit",async(e)=>{
+
+e.preventDefault();
+
+const btn=document.getElementById("loginBtn");
+const msg=document.getElementById("message");
+
+btn.disabled=true;
+btn.innerText="Logging In...";
+
+try{
+
+const response=await fetch("https://the-deutsch-brucke-be.vercel.app/auth/login",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+email:document.getElementById("email").value,
+password:document.getElementById("password").value
+})
+});
+
+const result=await response.json();
+
+if(response.ok){
+
+    localStorage.setItem("name", result.name);
+    localStorage.setItem("role", result.role);
+
+    // Uncomment this after you implement JWT
+    // localStorage.setItem("token", result.access_token);
+
+    msg.style.color="green";
+    msg.innerHTML="Login Successful!";
+
+    setTimeout(()=>{
+
+        if(result.role === "admin"){
+
+            window.location.href = "admin.html";
+
+        }else{
+
+            window.location.href = "homepage.html";
+
+        }
+
+    },1000);
+
+}else{
+msg.style.color="#b91c1c";
+msg.innerHTML=result.detail || result.error || "Invalid email or password.";
+}
+
+}catch(err){
+msg.style.color="#b91c1c";
+msg.innerHTML="Unable to connect to the server.";
+}
+
+btn.disabled=false;
+btn.innerText="Log In";
+
+});
+</script>
+
+</body>
+</html>
